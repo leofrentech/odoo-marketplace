@@ -1,6 +1,6 @@
 {
     'name': 'Always Show Year in Dates - Full Date Display & Custom Date Format',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Productivity',
     'summary': 'Show the year on date fields, even for the current year, and respect the language Date Format',
     'description': """

@@ -3,6 +3,7 @@ import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { localization } from "@web/core/l10n/localization";
 import { DateTimeField } from "@web/views/fields/datetime/datetime_field";
+import { RemainingDaysField } from "@web/views/fields/remaining_days/remaining_days_field";
 
 const { DateTime } = luxon;
 
@@ -88,8 +89,12 @@ function formatWithLanguageFormat(value, options = {}) {
  * @param {DateTime | false | null | undefined} value
  */
 function displayDate(value) {
+    if (!value) {
+        return "";
+    }
     if (useLanguageFormat()) {
-        return formatWithLanguageFormat(value, { showTime: false });
+        // as Odoo's formatDate: a date has no time zone to convert
+        return value.toFormat(localization.dateFormat);
     }
     return toLocaleDateStringWithYear(value);
 }
@@ -146,5 +151,15 @@ patch(DateTimeField.prototype, {
         const showDate =
             !showTime || valueIndex !== 1 || !values[0] || !values[0].hasSame(value, "day");
         return displayDateTime(value, { showSeconds, showTime, showDate });
+    },
+});
+
+// The remaining_days widget (e.g. invoice Due Date) shows "In 5 days" or
+// "2 weeks ago", but more than 99 days away it shows the plain date, formatted
+// through a direct import of formatDate.
+patch(RemainingDaysField.prototype, {
+    get formattedValue() {
+        const { record, name } = this.props;
+        return displayDate(record.data[name]);
     },
 });

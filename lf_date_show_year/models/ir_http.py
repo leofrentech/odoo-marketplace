@@ -7,6 +7,8 @@ class IrHttp(models.AbstractModel):
     @api.model
     def _lf_date_display(self, lang):
         """Return the "Display Dates As" setting of the given language code."""
+        # sudo as the web client's language parameters are read: only this one
+        # display setting of an active language is returned
         lang_rec = self.env['res.lang'].sudo()._lang_get(lang) if lang else False
         return (lang_rec and lang_rec.lf_date_display) or 'month_name'
 

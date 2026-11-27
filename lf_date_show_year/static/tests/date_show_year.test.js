@@ -107,3 +107,28 @@ test("list uses the language Date Format when selected", async () => {
     expect(".o_data_cell[name='date']").toHaveText("03/02/2026");
     expect(".o_data_cell[name='datetime']").toHaveText("03/02/2026 10:00:00");
 });
+
+test("remaining_days field shows the year when it falls back to the date", async () => {
+    // 2026-02-03 is 132 days before the mocked today: more than 99 days, so
+    // the widget shows the date instead of "x days ago"
+    mockDate("2026-06-15 12:00:00");
+    await mountView({
+        type: "form",
+        resModel: "res.partner",
+        resId: 1,
+        arch: `<form><field name="date" widget="remaining_days" readonly="1"/></form>`,
+    });
+    expect(".o_field_remaining_days").toHaveText("Feb 3, 2026");
+});
+
+test("remaining_days field uses the language Date Format when selected", async () => {
+    mockDate("2026-06-15 12:00:00");
+    useLanguageFormat();
+    await mountView({
+        type: "form",
+        resModel: "res.partner",
+        resId: 1,
+        arch: `<form><field name="date" widget="remaining_days" readonly="1"/></form>`,
+    });
+    expect(".o_field_remaining_days").toHaveText("03/02/2026");
+});
