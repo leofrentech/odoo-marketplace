@@ -6,7 +6,7 @@
     'description': """
 Always Show Year in Dates
 =========================
-Since Odoo 17 the web client hides the year on date and datetime fields when
+Since Odoo 19 the web client hides the year on date and datetime fields when
 the date falls in the current year: "Nov 26" instead of "Nov 26, 2026". It
 also ignores the Date Format set on the language, except on fields that use
 the numeric option. Records from the current year and last year are easy to
