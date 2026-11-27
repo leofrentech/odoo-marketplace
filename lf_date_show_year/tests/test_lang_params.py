@@ -22,3 +22,11 @@ class TestLangParams(TransactionCase):
             self.assertEqual(form.lf_date_display, 'month_name')
             form.date_format = '%d/%m/%Y'
             self.assertEqual(form.lf_date_display, 'date_format')
+
+    def test_changing_setting_refreshes_webclient_cache(self):
+        # Browsers keep the language parameters until their hash changes
+        IrHttp = self.env['ir.http']
+        modules = frozenset(['web', 'lf_date_show_year'])
+        before = IrHttp._get_web_translations_hash(modules, 'en_US')
+        self.env.ref('base.lang_en').lf_date_display = 'date_format'
+        self.assertNotEqual(IrHttp._get_web_translations_hash(modules, 'en_US'), before)

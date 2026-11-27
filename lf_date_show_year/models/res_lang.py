@@ -1,12 +1,8 @@
 from odoo import api, fields, models
-from odoo.addons.base.models.res_lang import ResLang as BaseResLang
 
 
 class ResLang(models.Model):
     _inherit = 'res.lang'
-    # Cached with the other language settings, so that changing it clears the
-    # web client translation hash and browsers pick up the new setting.
-    _cached_data_fields = (*BaseResLang._cached_data_fields, 'lf_date_display')
 
     lf_date_display = fields.Selection(
         selection=[
@@ -23,6 +19,13 @@ class ResLang(models.Model):
              "- Date Format setting: the Date Format and Time Format set on "
              "this language, e.g. 03/02/2026.",
     )
+
+    @property
+    def _clear_cache_on_fields(self):
+        # The setting is sent with the language parameters of the web client,
+        # whose hash is cached: changing it must clear that cache, as changing
+        # the Date Format does, so that browsers load the new value.
+        return (*super()._clear_cache_on_fields, 'lf_date_display')
 
     @api.onchange('date_format')
     def _onchange_date_format_lf_date_display(self):
